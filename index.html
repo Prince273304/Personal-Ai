@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
+    <meta name="description" content="Personal AI Chat — a responsive Gemini AI assistant with voice typing, text-to-speech, image prompts, chat history, and multi-format export.">
+    <meta name="theme-color" content="#0f0f12" id="themeColorMeta">
+    <title>AI Chat</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="public/images/favicon.svg">
+    <link rel="alternate icon" type="image/png" href="public/images/favicon.png">
+
+    <!-- Highlight.js Themes for Syntax Highlighting (toggled by Dark/Light theme) -->
+    <link id="hljsDarkTheme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github-dark.min.css">
+    <link id="hljsLightTheme" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/styles/github.min.css" disabled>
+
+    <!-- Modular Stylesheets -->
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/auth.css">
+    <link rel="stylesheet" href="css/header.css">
+    <link rel="stylesheet" href="css/chat.css">
+    <link rel="stylesheet" href="css/prompt.css">
+    <link rel="stylesheet" href="css/modals.css">
+    <link rel="stylesheet" href="css/light-theme.css">
+
+    <!-- DOMPurify for Safe Markdown HTML Rendering -->
+    <script defer src="https://cdn.jsdelivr.net/npm/dompurify@3.2.4/dist/purify.min.js"></script>
+
+    <!-- Marked.js for Markdown -->
+    <script defer src="https://cdn.jsdelivr.net/npm/marked@15.0.7/marked.min.js"></script>
+
+    <!-- Highlight.js for Code Syntax Highlighting -->
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.11.1/highlight.min.js"></script>
+
+    <!-- html2pdf.js for PDF Export -->
+    <script defer src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.1/dist/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+
+    <!-- ========================================
+         LOGIN / REGISTER / FORGOT PASSWORD SCREEN
+    ========================================= -->
+
+    <section id="loginScreen" class="login-screen">
+
+        <div class="auth-card">
+
+            <div class="auth-header">
+                <div class="auth-logo-wrap">
+                    <img
+                        src="public/images/ai.png"
+                        alt="AI"
+                        class="auth-logo"
+                        onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                    >
+                    <div class="auth-logo-fallback" style="display: none;">AI</div>
+                </div>
+                <h1>Personal AI Chat</h1>
+                <p id="authSubtitle">Sign in to access your AI assistant &amp; chat history</p>
+            </div>
+
+            <!-- Tabs -->
+            <div id="authTabs" class="auth-tabs" role="tablist">
+                <button type="button" id="loginTabBtn" class="auth-tab active" role="tab" aria-selected="true">
+                    Login
+                </button>
+                <button type="button" id="registerTabBtn" class="auth-tab" role="tab" aria-selected="false">
+                    Sign Up
+                </button>
+            </div>
+
+            <!-- Error / Status Message -->
+            <div id="authMessage" class="auth-message" role="alert" style="display: none;"></div>
+
+            <!-- Login Form -->
+            <form id="loginForm" class="auth-form" autocomplete="on">
+
+                <div class="form-group">
+                    <label for="loginIdentifier">Username or Email</label>
+                    <input
+                        type="text"
+                        id="loginIdentifier"
+                        placeholder="Enter username or email"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="loginPassword">Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder="Enter password"
+                            autocomplete="current-password"
+                            required
+                        >
+                        <button type="button" class="toggle-password" data-target="loginPassword" title="Show/Hide password" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-label">
+                        <input type="checkbox" id="rememberMe" checked>
+                        <span>Remember me</span>
+                    </label>
+                    <div class="auth-links-group">
+                        <button type="button" id="forgotPasswordBtn" class="auth-link-btn">
+                            Forgot Password?
+                        </button>
+                        <span class="auth-link-sep">·</span>
+                        <button type="button" id="fillDemoBtn" class="demo-link-btn">
+                            Demo Account
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    Login to Chat
+                </button>
+
+            </form>
+
+            <!-- Register Form -->
+            <form id="registerForm" class="auth-form" style="display: none;" autocomplete="on">
+
+                <div class="form-group">
+                    <label for="regName">Full Name</label>
+                    <input
+                        type="text"
+                        id="regName"
+                        placeholder="Enter your name"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="regUsername">Username</label>
+                    <input
+                        type="text"
+                        id="regUsername"
+                        placeholder="Choose a username"
+                        autocomplete="username"
+                        autocapitalize="none"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Email</label>
+                    <input
+                        type="email"
+                        id="regEmail"
+                        placeholder="Enter your email"
+                        autocomplete="email"
+                        autocapitalize="none"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="regPassword">Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="regPassword"
+                            placeholder="Minimum 4 characters"
+                            minlength="4"
+                            required
+                        >
+                        <button type="button" class="toggle-password" data-target="regPassword" title="Show/Hide password" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    Create Account &amp; Start
+                </button>
+
+            </form>
+
+            <!-- Forgot / Reset Password Form -->
+            <form id="forgotPasswordForm" class="auth-form" style="display: none;" autocomplete="off">
+
+                <div class="forgot-banner">
+                    <span>🔑</span>
+                    <p>Enter your registered username or email and set a new password.</p>
+                </div>
+
+                <div class="form-group">
+                    <label for="forgotIdentifier">Username or Email</label>
+                    <input
+                        type="text"
+                        id="forgotIdentifier"
+                        placeholder="Enter registered username or email"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="forgotNewPassword">New Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="forgotNewPassword"
+                            placeholder="Minimum 4 characters"
+                            minlength="4"
+                            required
+                        >
+                        <button type="button" class="toggle-password" data-target="forgotNewPassword" title="Show/Hide password" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="forgotConfirmPassword">Confirm New Password</label>
+                    <div class="password-wrap">
+                        <input
+                            type="password"
+                            id="forgotConfirmPassword"
+                            placeholder="Re-enter new password"
+                            minlength="4"
+                            required
+                        >
+                        <button type="button" class="toggle-password" data-target="forgotConfirmPassword" title="Show/Hide password" aria-label="Toggle password visibility">
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <button type="submit" class="auth-submit-btn">
+                    Update Password
+                </button>
+
+                <button type="button" id="backToLoginBtn" class="auth-secondary-btn">
+                    ← Back to Login
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+
+    <!-- ========================================
+         MAIN CHAT APPLICATION (SHOWN AFTER LOGIN)
+    ========================================= -->
+
+    <div id="chatApp" class="chat-app" style="display: none;">
+
+        <!-- TOP HEADER BAR -->
+        <header class="top-header">
+
+            <div class="header-left">
+                <img
+                    src="public/images/ai.png"
+                    alt="AI"
+                    class="header-ai-icon"
+                    onerror="this.style.display='none';"
+                >
+                <div class="header-title-group">
+                    <span class="header-title">AI Chat</span>
+                    <span id="currentUserBadge" class="user-badge">@user</span>
+                </div>
+            </div>
+
+            <div class="header-actions">
+
+                <select
+                    id="languageSelect"
+                    class="header-select"
+                    title="Voice typing language"
+                    aria-label="Voice typing language"
+                >
+                    <option value="en-IN">🌐 EN-IN</option>
+                    <option value="hi-IN">🇮🇳 HI-IN</option>
+                    <option value="en-US">🇺🇸 EN-US</option>
+                    <option value="es-ES">🇪🇸 ES</option>
+                    <option value="fr-FR">🇫🇷 FR</option>
+                    <option value="ja-JP">🇯🇵 JA</option>
+                </select>
+
+                <button
+                    type="button"
+                    id="themeToggleBtn"
+                    class="header-btn btn-theme"
+                    title="Switch Dark / Light theme"
+                    aria-label="Switch Dark or Light theme"
+                >
+                    <span class="btn-icon" id="themeIcon">☀️</span>
+                    <span class="btn-text" id="themeText">Light</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="exportChatBtn"
+                    class="header-btn btn-export"
+                    title="Download full conversation"
+                    aria-label="Export conversation"
+                >
+                    <span class="btn-icon">⬇️</span>
+                    <span class="btn-text">Export</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="historyBtn"
+                    class="header-btn btn-history"
+                    title="View chat history"
+                    aria-label="View chat history"
+                >
+                    <span class="btn-icon">🕘</span>
+                    <span class="btn-text">History</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="cleanBtn"
+                    class="header-btn btn-clean"
+                    title="Clean current chat"
+                    aria-label="Clean current chat"
+                >
+                    <span class="btn-icon">🧹</span>
+                    <span class="btn-text">Clean</span>
+                </button>
+
+                <button
+                    type="button"
+                    id="logoutBtn"
+                    class="header-btn btn-logout"
+                    title="Logout"
+                    aria-label="Logout"
+                >
+                    <span class="btn-icon">🚪</span>
+                    <span class="btn-text">Logout</span>
+                </button>
+
+            </div>
+
+        </header>
+
+
+        <!-- CHAT HISTORY DRAWER -->
+        <div id="historyBackdrop" class="history-backdrop" style="display: none;"></div>
+
+        <aside id="historyDrawer" class="history-drawer" aria-label="Chat History">
+
+            <div class="history-drawer-header">
+                <h2>Chat History</h2>
+                <button type="button" id="closeHistoryBtn" class="close-drawer-btn" title="Close history">
+                    ×
+                </button>
+            </div>
+
+            <div class="history-drawer-controls">
+                <button type="button" id="newChatFromHistoryBtn" class="new-chat-btn">
+                    + New Chat
+                </button>
+                <button type="button" id="clearAllHistoryBtn" class="clear-history-btn">
+                    Clear All
+                </button>
+            </div>
+
+            <div class="history-search-wrap">
+                <input
+                    type="search"
+                    id="historySearchInput"
+                    class="history-search-input"
+                    placeholder="Search saved chats..."
+                    aria-label="Search saved chats"
+                >
+            </div>
+
+            <div id="historyList" class="history-list">
+                <!-- History items injected by js/history.js -->
+            </div>
+
+        </aside>
+
+
+        <!-- CHAT CONTAINER -->
+        <div class="chat-container" aria-live="polite">
+            <!-- Messages injected dynamically by js/chat.js -->
+        </div>
+
+
+        <!-- PROMPT AREA -->
+        <div class="prompt-area">
+
+            <div class="prompt-box" id="promptBox">
+
+                <!-- Image Preview -->
+                <div
+                    id="imagePreviewContainer"
+                    class="image-preview-inside"
+                    style="display: none;"
+                >
+                    <div class="selected-image-box">
+                        <img
+                            id="selectedImagePreview"
+                            src="public/images/user.png"
+                            alt="Selected image"
+                        >
+                        <button
+                            type="button"
+                            id="removeImageBtn"
+                            title="Remove image"
+                        >
+                            ×
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Message Input -->
+                <div
+                    id="prompt"
+                    class="prompt-input"
+                    contenteditable="true"
+                    role="textbox"
+                    aria-multiline="true"
+                    aria-label="Message"
+                    inputmode="text"
+                    enterkeyhint="send"
+                ></div>
+
+                <div class="prompt-meta-bar">
+                    <span id="charCount" class="char-count">0 chars</span>
+                    <span class="shortcut-hint">Enter to send · Shift+Enter for new line</span>
+                </div>
+
+            </div>
+
+            <!-- ACTION BUTTONS WITH LABELS -->
+            <div class="prompt-actions">
+
+                <div class="action-item">
+                    <button
+                        id="image"
+                        type="button"
+                        title="Upload image"
+                        aria-label="Upload image"
+                    >
+                        <img
+                            src="public/images/img.svg"
+                            alt="Image"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                        >
+                        <span class="btn-fallback-icon" style="display: none;">🖼️</span>
+                    </button>
+                    <label for="image" class="action-label">Image</label>
+                </div>
+
+                <div class="action-item">
+                    <button
+                        id="voice"
+                        type="button"
+                        title="Read AI response"
+                        aria-label="Read AI response"
+                    >
+                        <img
+                            src="public/images/voice.svg"
+                            alt="Read AI"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                        >
+                        <span class="btn-fallback-icon" style="display: none;">🔊</span>
+                    </button>
+                    <label for="voice" id="voiceLabel" class="action-label">Read AI</label>
+                </div>
+
+                <div class="action-item">
+                    <button
+                        id="speechInput"
+                        type="button"
+                        title="Voice typing (Speech to text)"
+                        aria-label="Voice typing"
+                    >
+                        🎙️
+                    </button>
+                    <label for="speechInput" id="speechLabel" class="action-label">Voice Type</label>
+                </div>
+
+                <div class="action-item">
+                    <button
+                        id="submit"
+                        type="button"
+                        title="Send message"
+                        aria-label="Send message"
+                    >
+                        <img
+                            src="public/images/submit.svg"
+                            alt="Send"
+                            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline';"
+                        >
+                        <span class="btn-fallback-icon" style="display: none;">➤</span>
+                    </button>
+                    <label for="submit" class="action-label">Send</label>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ========================================
+         DOWNLOAD FORMAT MODAL
+    ========================================= -->
+
+    <div id="downloadModalBackdrop" class="download-modal-backdrop" style="display: none;">
+        <div
+            id="downloadFormatModal"
+            class="download-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="downloadModalTitle"
+        >
+            <div class="download-modal-header">
+                <div>
+                    <h2 id="downloadModalTitle">Choose Download Format</h2>
+                    <p id="downloadModalSubtitle" class="download-modal-subtitle">
+                        Select a file format to save
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    id="closeDownloadModalBtn"
+                    class="close-drawer-btn"
+                    title="Close"
+                    aria-label="Close download modal"
+                >
+                    ×
+                </button>
+            </div>
+
+            <div class="download-format-grid">
+                <button type="button" class="download-format-option" data-format="pdf">
+                    <span class="format-icon">📄</span>
+                    <span class="format-info">
+                        <strong>PDF Document</strong>
+                        <small>Formatted printable file (.pdf)</small>
+                    </span>
+                    <span class="format-badge">.pdf</span>
+                </button>
+
+                <button type="button" class="download-format-option" data-format="md">
+                    <span class="format-icon">📝</span>
+                    <span class="format-info">
+                        <strong>Markdown</strong>
+                        <small>Preserves headings &amp; code (.md)</small>
+                    </span>
+                    <span class="format-badge">.md</span>
+                </button>
+
+                <button type="button" class="download-format-option" data-format="txt">
+                    <span class="format-icon">📃</span>
+                    <span class="format-info">
+                        <strong>Plain Text</strong>
+                        <small>Simple readable text (.txt)</small>
+                    </span>
+                    <span class="format-badge">.txt</span>
+                </button>
+
+                <button type="button" class="download-format-option" data-format="html">
+                    <span class="format-icon">🌐</span>
+                    <span class="format-info">
+                        <strong>HTML Webpage</strong>
+                        <small>Styled standalone page (.html)</small>
+                    </span>
+                    <span class="format-badge">.html</span>
+                </button>
+
+                <button type="button" class="download-format-option" data-format="json">
+                    <span class="format-icon">🧾</span>
+                    <span class="format-info">
+                        <strong>JSON Data</strong>
+                        <small>Structured message data (.json)</small>
+                    </span>
+                    <span class="format-badge">.json</span>
+                </button>
+            </div>
+
+            <div class="download-modal-footer">
+                <button type="button" id="cancelDownloadModalBtn" class="download-cancel-btn">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================
+         CANCEL PENDING RESPONSE MODAL
+    ========================================= -->
+
+    <div id="cancelConfirmBackdrop" class="download-modal-backdrop" style="display: none;">
+        <div
+            id="cancelConfirmModal"
+            class="download-modal confirm-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="cancelConfirmTitle"
+        >
+            <div class="download-modal-header">
+                <div>
+                    <h2 id="cancelConfirmTitle">Response in Progress</h2>
+                    <p class="download-modal-subtitle">
+                        First message ka response abhi aaya nahi hai
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    id="closeCancelConfirmBtn"
+                    class="close-drawer-btn"
+                    title="Close"
+                    aria-label="Close confirmation modal"
+                >
+                    ×
+                </button>
+            </div>
+
+            <p class="confirm-modal-body">
+                AI is still responding to your previous message. Do you want to cancel the first message and send this new message?
+            </p>
+
+            <div class="confirm-modal-actions">
+                <button type="button" id="keepWaitingBtn" class="download-cancel-btn">
+                    Keep Waiting
+                </button>
+                <button type="button" id="confirmCancelAndSendBtn" class="confirm-danger-btn">
+                    Cancel First &amp; Send New
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast" style="display: none;"></div>
+
+
+    <!-- ========================================
+         MODULAR JAVASCRIPT FILES (LOAD ORDER)
+    ========================================= -->
+
+    <script defer src="js/config.js"></script>
+    <script defer src="js/state.js"></script>
+    <script defer src="js/utils.js"></script>
+    <script defer src="js/gemini-api.js"></script>
+    <script defer src="js/export.js"></script>
+    <script defer src="js/history.js"></script>
+    <script defer src="js/speech.js"></script>
+    <script defer src="js/chat.js"></script>
+    <script defer src="js/auth.js"></script>
+    <script defer src="js/main.js"></script>
+
+</body>
+
+</html>

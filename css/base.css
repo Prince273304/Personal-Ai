@@ -1,0 +1,147 @@
+/* ========================================
+   THEME VARIABLES & RESET
+======================================== */
+
+:root {
+    --bg-canvas: #0f0f12;
+    --bg-surface: #17171c;
+    --bg-elevated: #202027;
+    --bg-glass: rgba(23, 23, 28, 0.88);
+    --bg-input: rgba(255, 255, 255, 0.045);
+    --bg-input-hover: rgba(255, 255, 255, 0.075);
+
+    --border-subtle: rgba(255, 255, 255, 0.08);
+    --border-strong: rgba(255, 255, 255, 0.14);
+
+    --text-primary: #f2f0ec;
+    --text-secondary: #a19e98;
+    --text-muted: #716e69;
+
+    /* Warm Terracotta / Copper Editorial Accent */
+    --accent: #d96b43;
+    --accent-hover: #e57c56;
+    --accent-deep: #b54b26;
+    --accent-soft: rgba(217, 107, 67, 0.14);
+    --accent-border: rgba(217, 107, 67, 0.42);
+    --accent-glow: rgba(217, 107, 67, 0.28);
+    --accent-gradient: linear-gradient(135deg, #d96b43, #b54b26);
+    --accent-gradient-hover: linear-gradient(135deg, #e57c56, #c6562f);
+    --user-bubble: linear-gradient(135deg, #c95d36, #a44220);
+
+    --success: #34d399;
+    --success-soft: rgba(16, 185, 129, 0.16);
+    --success-border: rgba(16, 185, 129, 0.45);
+
+    --danger: #fb7185;
+    --danger-soft: rgba(225, 29, 72, 0.15);
+    --danger-border: rgba(225, 29, 72, 0.42);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family:
+        'Inter',
+        'Segoe UI',
+        -apple-system,
+        BlinkMacSystemFont,
+        'Roboto',
+        sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+}
+
+body {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    overflow: hidden;
+    background: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    -webkit-text-size-adjust: 100%;
+    transition: background 0.25s ease, color 0.25s ease;
+}
+
+
+/* ========================================
+   MAIN CHAT APP SHELL
+======================================== */
+
+.chat-app {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+
+/* ========================================
+   CUSTOM SCROLLBAR
+======================================== */
+
+.chat-container::-webkit-scrollbar,
+.history-list::-webkit-scrollbar {
+    width: 6px;
+}
+
+.chat-container::-webkit-scrollbar-track,
+.history-list::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.chat-container::-webkit-scrollbar-thumb,
+.history-list::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 10px;
+}
+
+.chat-container::-webkit-scrollbar-thumb:hover,
+.history-list::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+
+/* ========================================
+   TOAST NOTIFICATION
+======================================== */
+
+.toast {
+    position: fixed;
+    top: max(74px, env(safe-area-inset-top));
+    right: max(24px, env(safe-area-inset-right));
+    max-width: min(360px, calc(100vw - 32px));
+    padding: 11px 18px;
+    border-radius: 12px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--accent-border);
+    color: var(--text-primary);
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: break-word;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    z-index: 120;
+    animation: toastIn 0.25s ease;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
